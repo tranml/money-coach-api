@@ -8,10 +8,29 @@ export type Env = {
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.get("/transactions", async (c) => {
-  const db = drizzle(c.env.money_coach_d1);
-  const txs = await db.select().from(transactions);
-  return c.json(txs);
-});
+app
+  .get("/transactions", async (c) => {
+    const db = drizzle(c.env.money_coach_d1);
+    const txs = await db.select().from(transactions);
+    return c.json(txs);
+  })
+  .post("/transactions", async (c) => {
+    const db = drizzle(c.env.money_coach_d1);
+    const { userId, amount, type, category, source, note, transactionDate } =
+      await c.req.json();
+    const tx = await db
+      .insert(transactions)
+      .values({
+        userId,
+        amount,
+        type,
+        category,
+        source,
+        note,
+        transactionDate,
+      })
+      .returning();
+    return c.json(tx);
+  });
 
 export default app;
