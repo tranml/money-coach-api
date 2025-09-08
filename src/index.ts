@@ -27,7 +27,7 @@ app
         category,
         source,
         note,
-        transactionDate,
+        transactionDate: new Date(transactionDate * 1000),
       })
       .returning();
     return c.json(tx);
